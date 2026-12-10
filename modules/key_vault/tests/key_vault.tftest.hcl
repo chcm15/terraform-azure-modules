@@ -16,7 +16,7 @@ run "vault_usa_rbac_e_purge_protection" {
   command = plan
 
   assert {
-    condition     = azurerm_key_vault.this.enable_rbac_authorization == true
+    condition     = azurerm_key_vault.this.rbac_authorization_enabled == true
     error_message = "O vault precisa usar RBAC, não access policies."
   }
 

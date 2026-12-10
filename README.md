@@ -70,7 +70,7 @@ O CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) roda sem credencial 
 
 - `terraform fmt -check -recursive`, inclusive nos arquivos de teste.
 - `init -backend=false` e `validate` em cada módulo e no ambiente.
-- `terraform test`: 4 execuções no `key_vault`, 4 no `container_app` e 3 na composição `dev`.
+- `terraform test`: 3 execuções no `key_vault`, 4 no `container_app` e 3 na composição `dev`.
 - `tflint --recursive` com o ruleset azurerm.
 - Varredura de GUIDs e IPs: só o GUID zero e faixas de documentação passam.
 - `gitleaks` em todo o histórico.
