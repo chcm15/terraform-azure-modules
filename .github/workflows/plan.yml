@@ -1,0 +1,55 @@
+name: plan
+
+# Só roda à mão, com o ambiente "dev" configurado e uma credencial federada
+# com sujeito repo:<dono>/<repositorio>:environment:dev.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  plan:
+    name: terraform plan em dev
+    runs-on: ubuntu-latest
+    environment: dev
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+    defaults:
+      run:
+        working-directory: envs/dev
+    steps:
+      - name: Confere a configuração do ambiente
+        env:
+          STATE_RG: ${{ vars.TFSTATE_RESOURCE_GROUP }}
+          STATE_SA: ${{ vars.TFSTATE_STORAGE_ACCOUNT }}
+        working-directory: .
+        run: |
+          for name in ARM_CLIENT_ID ARM_TENANT_ID ARM_SUBSCRIPTION_ID STATE_RG STATE_SA; do
+            if [ -z "${!name}" ]; then echo "::error::$name não configurada"; exit 1; fi
+          done
+
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+          terraform_wrapper: false
+
+      - name: init com state remoto
+        env:
+          STATE_RG: ${{ vars.TFSTATE_RESOURCE_GROUP }}
+          STATE_SA: ${{ vars.TFSTATE_STORAGE_ACCOUNT }}
+        run: |
+          terraform init -input=false \
+            -backend-config="resource_group_name=$STATE_RG" \
+            -backend-config="storage_account_name=$STATE_SA" \
+            -backend-config="container_name=tfstate" \
+            -backend-config="key=estudo-dev.tfstate"
+
+      - name: plan
+        run: terraform plan -input=false -lock-timeout=60s

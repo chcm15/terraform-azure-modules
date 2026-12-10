@@ -1,0 +1,5 @@
+# Copie para backend.hcl (ignorado pelo git) e preencha.
+resource_group_name  = ""
+storage_account_name = ""
+container_name       = "tfstate"
+key                  = "estudo-dev.tfstate"

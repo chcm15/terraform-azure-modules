@@ -1,0 +1,11 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+backend.hcl
+.env
+.env.*
+!.env.example
+__pycache__/
+.DS_Store
